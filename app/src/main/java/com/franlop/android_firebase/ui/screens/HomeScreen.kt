@@ -54,8 +54,8 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.franlop.android_firebase.R
 import com.franlop.android_firebase.ui.navigation.Routes
-import com.franlop.android_firebase.ui.screens.login.ContactsScreen
-import com.franlop.android_firebase.ui.screens.login.NotesScreen
+import com.franlop.android_firebase.ui.screens.db.ContactsScreen
+import com.franlop.android_firebase.ui.screens.db.NotesScreen
 import com.franlop.android_firebase.utils.AnalyticsManager
 import com.franlop.android_firebase.utils.AuthManager
 import androidx.compose.runtime.rememberCoroutineScope
