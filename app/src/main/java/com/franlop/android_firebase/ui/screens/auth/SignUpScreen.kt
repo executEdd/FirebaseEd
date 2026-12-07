@@ -35,6 +35,10 @@ import androidx.navigation.NavController
 import com.franlop.android_firebase.ui.navigation.Routes
 import com.franlop.android_firebase.ui.theme.Purple40
 import com.franlop.android_firebase.utils.AnalyticsManager
+import com.franlop.android_firebase.utils.AuthManager
+import com.franlop.android_firebase.utils.AuthRes
+import android.widget.Toast
+import kotlinx.coroutines.launch
 
 @Composable
 fun SignUpScreen(analytics: AnalyticsManager, navigation: NavController) {
@@ -45,6 +49,7 @@ fun SignUpScreen(analytics: AnalyticsManager, navigation: NavController) {
     var password by remember { mutableStateOf("") }
 
     val scope = rememberCoroutineScope()
+    val authManager = remember { AuthManager(context) }
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -74,7 +79,25 @@ fun SignUpScreen(analytics: AnalyticsManager, navigation: NavController) {
         Box(modifier = Modifier.padding(40.dp, 0.dp, 40.dp, 0.dp)) {
             Button(
                 onClick = {
-
+                    if (email.isBlank() || password.length < 6) {
+                        Toast.makeText(context, "Correo obligatorio y contraseña de mínimo 6 caracteres", Toast.LENGTH_SHORT).show()
+                        return@Button
+                    }
+                    scope.launch {
+                        when (val result = authManager.createUserWithEmailAndPassword(email.trim(), password)) {
+                            is AuthRes.Success -> {
+                                analytics.logButtonClicked("Click: Registrarse")
+                                Toast.makeText(context, "Cuenta creada", Toast.LENGTH_SHORT).show()
+                                navigation.navigate(Routes.Home.route) {
+                                    popUpTo(Routes.Login.route) { inclusive = true }
+                                }
+                            }
+                            is AuthRes.Error -> {
+                                analytics.logError("Registro: ${result.errorMessage}")
+                                Toast.makeText(context, result.errorMessage, Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
                 },
                 shape = RoundedCornerShape(50.dp),
                 modifier = Modifier

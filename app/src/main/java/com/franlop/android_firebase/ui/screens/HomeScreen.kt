@@ -57,6 +57,9 @@ import com.franlop.android_firebase.ui.navigation.Routes
 import com.franlop.android_firebase.ui.screens.login.ContactsScreen
 import com.franlop.android_firebase.ui.screens.login.NotesScreen
 import com.franlop.android_firebase.utils.AnalyticsManager
+import com.franlop.android_firebase.utils.AuthManager
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,8 +69,19 @@ fun HomeScreen(analytics: AnalyticsManager, navigation: NavController) {
 
     var showDialog by remember { mutableStateOf(false) }
 
-    val onLogoutConfirmed: () -> Unit = {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val authManager = remember { AuthManager(context) }
+    val user = authManager.getCurrentUser()
 
+    val onLogoutConfirmed: () -> Unit = {
+        scope.launch {
+            authManager.signOut()
+            analytics.logButtonClicked("Click: Cerrar sesión")
+            navigation.navigate(Routes.Login.route) {
+                popUpTo(Routes.Home.route) { inclusive = true }
+            }
+        }
     }
 
     Scaffold (
@@ -89,7 +103,7 @@ fun HomeScreen(analytics: AnalyticsManager, navigation: NavController) {
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = "Usuario",
+                                text = user?.email ?: user?.displayName ?: "Invitado",
                                 fontSize = 12.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis)

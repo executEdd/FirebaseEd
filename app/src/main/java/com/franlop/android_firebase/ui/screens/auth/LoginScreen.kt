@@ -26,10 +26,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
@@ -44,6 +46,10 @@ import com.franlop.android_firebase.R
 import com.franlop.android_firebase.ui.navigation.Routes
 import com.franlop.android_firebase.ui.theme.Purple40
 import com.franlop.android_firebase.utils.AnalyticsManager
+import com.franlop.android_firebase.utils.AuthManager
+import com.franlop.android_firebase.utils.AuthRes
+import android.widget.Toast
+import kotlinx.coroutines.launch
 
 @Composable
 fun LoginScreen(analytics: AnalyticsManager, navigation: NavController) {
@@ -52,9 +58,15 @@ fun LoginScreen(analytics: AnalyticsManager, navigation: NavController) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val authManager = remember { AuthManager(context) }
 
-
-
+    fun goHome() {
+        navigation.navigate(Routes.Home.route) {
+            popUpTo(Routes.Login.route) { inclusive = true }
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         ClickableText(
@@ -105,7 +117,22 @@ fun LoginScreen(analytics: AnalyticsManager, navigation: NavController) {
         Box(modifier = Modifier.padding(40.dp, 0.dp, 40.dp, 0.dp)) {
             Button(
                 onClick = {
-
+                    if (email.isBlank() || password.isBlank()) {
+                        Toast.makeText(context, "Escribe tu correo y contraseña", Toast.LENGTH_SHORT).show()
+                        return@Button
+                    }
+                    scope.launch {
+                        when (val result = authManager.signInWithEmailAndPassword(email.trim(), password)) {
+                            is AuthRes.Success -> {
+                                analytics.logButtonClicked("Click: Iniciar sesión correo")
+                                goHome()
+                            }
+                            is AuthRes.Error -> {
+                                analytics.logError("Login correo: ${result.errorMessage}")
+                                Toast.makeText(context, result.errorMessage, Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
                 },
                 shape = RoundedCornerShape(50.dp),
                 modifier = Modifier
@@ -136,7 +163,18 @@ fun LoginScreen(analytics: AnalyticsManager, navigation: NavController) {
         Spacer(modifier = Modifier.height(25.dp))
         SocialMediaButton(
             onClick = {
-
+                scope.launch {
+                    when (val result = authManager.signInAnonymously()) {
+                        is AuthRes.Success -> {
+                            analytics.logButtonClicked("Click: Continuar como invitado")
+                            goHome()
+                        }
+                        is AuthRes.Error -> {
+                            analytics.logError("Login anónimo: ${result.errorMessage}")
+                            Toast.makeText(context, result.errorMessage, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
             },
             text = "Continuar como invitado",
             icon = R.drawable.ic_incognito,
@@ -145,7 +183,18 @@ fun LoginScreen(analytics: AnalyticsManager, navigation: NavController) {
         Spacer(modifier = Modifier.height(15.dp))
         SocialMediaButton(
             onClick = {
-
+                scope.launch {
+                    when (val result = authManager.signInWithGoogle(context)) {
+                        is AuthRes.Success -> {
+                            analytics.logButtonClicked("Click: Continuar con Google")
+                            goHome()
+                        }
+                        is AuthRes.Error -> {
+                            analytics.logError("Login Google: ${result.errorMessage}")
+                            Toast.makeText(context, result.errorMessage, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
             },
             text = "Continuar con Google",
             icon = R.drawable.ic_google,

@@ -12,6 +12,7 @@ import com.franlop.android_firebase.ui.screens.auth.ForgotPasswordScreen
 import com.franlop.android_firebase.ui.screens.auth.LoginScreen
 import com.franlop.android_firebase.ui.screens.auth.SignUpScreen
 import com.franlop.android_firebase.utils.AnalyticsManager
+import com.google.firebase.auth.FirebaseAuth
 
 @Composable
 fun Navigation(context: Context, navController: NavHostController = rememberNavController()) {
@@ -20,7 +21,7 @@ fun Navigation(context: Context, navController: NavHostController = rememberNavC
     Screen {
         NavHost(
             navController = navController,
-            startDestination = Routes.Login.route
+            startDestination = if (FirebaseAuth.getInstance().currentUser != null) Routes.Home.route else Routes.Login.route
         ) {
             composable(Routes.Login.route) {
                 LoginScreen(

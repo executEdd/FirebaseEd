@@ -30,6 +30,10 @@ import androidx.navigation.NavController
 import com.franlop.android_firebase.ui.navigation.Routes
 import com.franlop.android_firebase.ui.theme.Purple40
 import com.franlop.android_firebase.utils.AnalyticsManager
+import com.franlop.android_firebase.utils.AuthManager
+import com.franlop.android_firebase.utils.AuthRes
+import android.widget.Toast
+import kotlinx.coroutines.launch
 
 @Composable
 fun ForgotPasswordScreen(analytics: AnalyticsManager, navigation: NavController) {
@@ -39,6 +43,7 @@ fun ForgotPasswordScreen(analytics: AnalyticsManager, navigation: NavController)
     var email by remember { mutableStateOf("") }
 
     val scope = rememberCoroutineScope()
+    val authManager = remember { AuthManager(context) }
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -60,7 +65,25 @@ fun ForgotPasswordScreen(analytics: AnalyticsManager, navigation: NavController)
         Box(modifier = Modifier.padding(40.dp, 0.dp, 40.dp, 0.dp)) {
             Button(
                 onClick = {
-
+                    if (email.isBlank()) {
+                        Toast.makeText(context, "Escribe tu correo", Toast.LENGTH_SHORT).show()
+                        return@Button
+                    }
+                    scope.launch {
+                        when (val result = authManager.resetPassword(email.trim())) {
+                            is AuthRes.Success -> {
+                                analytics.logButtonClicked("Click: Recuperar contraseña")
+                                Toast.makeText(context, "Te enviamos un correo para restablecer tu contraseña", Toast.LENGTH_LONG).show()
+                                navigation.navigate(Routes.Login.route) {
+                                    popUpTo(Routes.ForgotPassword.route) { inclusive = true }
+                                }
+                            }
+                            is AuthRes.Error -> {
+                                analytics.logError("Reset password: ${result.errorMessage}")
+                                Toast.makeText(context, result.errorMessage, Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
                 },
                 shape = RoundedCornerShape(50.dp),
                 modifier = Modifier
