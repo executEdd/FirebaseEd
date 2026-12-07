@@ -14,6 +14,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Photo
+import com.franlop.android_firebase.ui.screens.storage.CloudStorageScreen
 import androidx.compose.material.icons.outlined.ExitToApp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -169,7 +171,8 @@ fun LogoutDialog(onConfirmLogout: () -> Unit, onDismiss: () -> Unit) {
 fun BottomBar(navController: NavHostController) {
     val screens = listOf(
         BottomNavScreen.Contact,
-        BottomNavScreen.Note
+        BottomNavScreen.Note,
+        BottomNavScreen.Photos
     )
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
@@ -212,6 +215,9 @@ fun BottomNavGraph(navController: NavHostController) {
         composable(route = BottomNavScreen.Note.route) {
             NotesScreen()
         }
+        composable(route = BottomNavScreen.Photos.route) {
+            CloudStorageScreen()
+        }
     }
 }
 
@@ -225,5 +231,10 @@ sealed class BottomNavScreen(val route: String, val title: String, val icon: Ima
         route = "notes",
         title = "Notas",
         icon = Icons.Default.List
+    )
+    object Photos : BottomNavScreen(
+        route = "photos",
+        title = "Fotos",
+        icon = Icons.Default.Photo
     )
 }
