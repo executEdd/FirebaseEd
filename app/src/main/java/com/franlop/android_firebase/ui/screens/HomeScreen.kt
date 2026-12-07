@@ -58,6 +58,8 @@ import com.franlop.android_firebase.ui.screens.db.ContactsScreen
 import com.franlop.android_firebase.ui.screens.db.NotesScreen
 import com.franlop.android_firebase.utils.AnalyticsManager
 import com.franlop.android_firebase.utils.AuthManager
+import com.franlop.android_firebase.utils.RemoteConfigManager
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 
@@ -73,6 +75,8 @@ fun HomeScreen(analytics: AnalyticsManager, navigation: NavController) {
     val scope = rememberCoroutineScope()
     val authManager = remember { AuthManager(context) }
     val user = authManager.getCurrentUser()
+    val welcomeMessage by remember { RemoteConfigManager.welcomeMessageFlow() }
+        .collectAsState(initial = "Bienvenidx")
 
     val onLogoutConfirmed: () -> Unit = {
         scope.launch {
@@ -97,7 +101,7 @@ fun HomeScreen(analytics: AnalyticsManager, navigation: NavController) {
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(
-                                text = "Bienvenidx",
+                                text = welcomeMessage,
                                 fontSize = 20.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
