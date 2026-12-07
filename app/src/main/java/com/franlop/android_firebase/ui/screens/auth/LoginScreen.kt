@@ -158,6 +158,22 @@ fun LoginScreen(analytics: AnalyticsManager, navigation: NavController) {
                 color = Purple40
             )
         )
+        Spacer(modifier = Modifier.height(10.dp))
+        ClickableText(
+            text = AnnotatedString("Forzar cierre Crashlytics"),
+            onClick = {
+                val crashlytics = com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance()
+                crashlytics.setCustomKey("pantalla", Routes.Login.route)
+                crashlytics.log("Cierre forzado desde LoginScreen")
+                throw RuntimeException("Prueba de Crashlytics")
+            },
+            style = TextStyle(
+                fontSize = 14.sp,
+                fontFamily = FontFamily.Default,
+                textDecoration = TextDecoration.Underline,
+                color = Color.Red
+            )
+        )
         Spacer(modifier = Modifier.height(25.dp))
         Text(text = "-------- o --------", style = TextStyle(color = Color.Gray))
         Spacer(modifier = Modifier.height(25.dp))
